@@ -111,6 +111,7 @@ Surfaces:
 | T15 | x | SPA pages: settings (plan change), Admin plans + controllers (superuser-gated) | V4 |
 | T16 | x | Docker: backend container + frontend static nginx container; CORS/CSRF env config | |
 | T17 | x | Tests: multi-tenant isolation, role gates, limit gates, invite accept re-check, last-owner guard, write-only controller token, zero-controller 409, orgless superuser /me, private-only network | V1,V2,V3,V6,V7,V8,V13,V14,V15,V16,V17,V18 |
+| T18 | x | Deploy on Docker Swarm behind existing Traefik (`traefik-net`): frontend router Host|`control.backone.cloud` + label `id.proit.routing=mvnet`, same-host nginx proxy for Django paths, Postgres service, backend entrypoint waits DB + migrates, images env-overridable | §C |
 
 ## §B Bugs
 

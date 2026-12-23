@@ -1,14 +1,37 @@
 services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-backone}
+      POSTGRES_USER: ${POSTGRES_USER:-backone}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-backone}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-backone} -d ${POSTGRES_DB:-backone}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
   backend:
+    image: ${BACKEND_IMAGE:-backone-retail-backend:latest}
     build:
       context: .
       dockerfile: Dockerfile.backend
     environment:
-      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,backend}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-control.backone.cloud,backend,localhost}
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-change-me}
       DJANGO_DEBUG: ${DJANGO_DEBUG:-0}
-      SPA_ORIGINS: ${SPA_ORIGINS:-http://localhost:8080}
-      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
+      DJANGO_COOKIE_SECURE: ${DJANGO_COOKIE_SECURE:-1}
+      SPA_ORIGINS: ${SPA_ORIGINS:-https://control.backone.cloud}
+      FRONTEND_URL: ${FRONTEND_URL:-https://control.backone.cloud}
+      POSTGRES_DB: ${POSTGRES_DB:-backone}
+      POSTGRES_USER: ${POSTGRES_USER:-backone}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-backone}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
       OIDC_RP_CLIENT_ID: ${OIDC_RP_CLIENT_ID:-}
       OIDC_RP_CLIENT_SECRET: ${OIDC_RP_CLIENT_SECRET:-}
       OIDC_OP_AUTHORIZATION_ENDPOINT: ${OIDC_OP_AUTHORIZATION_ENDPOINT:-}
@@ -17,21 +40,45 @@ services:
       OIDC_OP_JWKS_ENDPOINT: ${OIDC_OP_JWKS_ENDPOINT:-}
       OIDC_OP_ISSUER: ${OIDC_OP_ISSUER:-}
       EMAIL_HOST: ${EMAIL_HOST:-}
-    ports:
-      - "8000:8000"
-    volumes:
-      - db:/app/backend
+      GUNICORN_WORKERS: ${GUNICORN_WORKERS:-3}
+      GUNICORN_THREADS: ${GUNICORN_THREADS:-2}
+      GUNICORN_TIMEOUT: ${GUNICORN_TIMEOUT:-60}
+    expose:
+      - "8000"
+    networks:
+      - internal
+    deploy:
+      replicas: 1
 
   frontend:
+    image: ${FRONTEND_IMAGE:-backone-retail-frontend:latest}
     build:
       context: .
       dockerfile: Dockerfile.frontend
       args:
-        NUXT_PUBLIC_API_BASE: ${NUXT_PUBLIC_API_BASE:-http://localhost:8000}
-    ports:
-      - "8080:80"
-    depends_on:
-      - backend
+        NUXT_PUBLIC_API_BASE: ${NUXT_PUBLIC_API_BASE:-}
+    expose:
+      - "80"
+    networks:
+      - internal
+      - traefik-net
+    labels:
+      - "id.proit.routing=mvnet"
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik-net"
+      - "traefik.http.routers.backone-retail.rule=Host(`control.backone.cloud`)"
+      - "traefik.http.routers.backone-retail.entrypoints=websecure"
+      - "traefik.http.routers.backone-retail.tls=${TRAEFIK_TLS:-true}"
+      - "traefik.http.routers.backone-retail.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}"
+      - "traefik.http.services.backone-retail.loadbalancer.server.port=80"
+    deploy:
+      replicas: 1
 
 volumes:
-  db:
+  pgdata:
+
+networks:
+  internal:
+    driver: overlay
+  traefik-net:
+    external: true
