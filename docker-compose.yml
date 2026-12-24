@@ -143,25 +143,25 @@ services:
     networks:
       - internal
       - traefik-net
-    labels:
-      - "id.proit.routing=mvnet"
-      - "traefik.enable=true"
-      - "traefik.swarm.network=traefik-net"
-      - "traefik.http.routers.backone-control.rule=Host(`control.backone.cloud`)"
-      - "traefik.http.routers.backone-control.entrypoints=websecure"
-      - "traefik.http.routers.backone-control.tls=${TRAEFIK_TLS:-true}"
-      - "traefik.http.routers.backone-control.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}"
-      - "traefik.http.services.backone-control.loadbalancer.server.port=80"
-    healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:80/"]
-      interval: 15s
-      timeout: 5s
-      retries: 5
     deploy:
       replicas: 1
       placement:
         constraints:
           - node.hostname!=${EXCLUDED_NODE:-server2U}
+      labels:
+        - "id.proit.routing=mvnet"
+        - "traefik.enable=true"
+        - "traefik.swarm.network=traefik-net"
+        - "traefik.http.routers.backone-control.rule=Host(`control.backone.cloud`)"
+        - "traefik.http.routers.backone-control.entrypoints=websecure"
+        - "traefik.http.routers.backone-control.tls=${TRAEFIK_TLS:-true}"
+        - "traefik.http.routers.backone-control.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}"
+        - "traefik.http.services.backone-control.loadbalancer.server.port=80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:80/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
 
 networks:
   internal:
