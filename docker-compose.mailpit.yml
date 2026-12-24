@@ -1,0 +1,13 @@
+services:
+  mailpit:
+    image: axllent/mailpit:v1.21
+    environment:
+      TZ: ${TZ:-Asia/Jakarta}
+    volumes:
+      - ${NFS_DATA_DIR:-/mnt/nfs/server5.saltis.id/data/backone-control}:${NFS_DATA_DIR:-/mnt/nfs/server5.saltis.id/data/backone-control}
+    expose:
+      - "8025"
+    ports:
+      - "127.0.0.1:8025:8025"
+    networks:
+      - internal

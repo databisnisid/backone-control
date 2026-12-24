@@ -119,20 +119,6 @@ services:
         constraints:
           - node.hostname==${POSTGRES_NODE:-server5.saltis.id}
 
-  mailpit:
-    image: axllent/mailpit:v1.21
-    profiles: ["mailpit"]
-    environment:
-      TZ: ${TZ:-Asia/Jakarta}
-    volumes:
-      - ${NFS_DATA_DIR:-/mnt/nfs/server5.saltis.id/data/backone-control}:${NFS_DATA_DIR:-/mnt/nfs/server5.saltis.id/data/backone-control}
-    expose:
-      - "8025"
-    ports:
-      - "127.0.0.1:8025:8025"
-    networks:
-      - internal
-
   frontend:
     image: ${FRONTEND_IMAGE:-backone-control-frontend:${APP_VERSION:-dev}}
     environment:
