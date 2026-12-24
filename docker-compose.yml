@@ -7,7 +7,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-backone}
       TZ: ${TZ:-Asia/Jakarta}
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - ${POSTGRES_DATA_DIR:-/data/db/postgresdb/backone-control/data}:/var/lib/postgresql
     networks:
       - internal
     healthcheck:
@@ -15,6 +15,11 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.hostname==${POSTGRES_NODE:-server5.saltis.id}
 
   backend:
     image: ${BACKEND_IMAGE:-backone-control-backend:${APP_VERSION:-dev}}
@@ -101,11 +106,14 @@ services:
       BACKUP_KEEP_MONTHS: ${BACKUP_KEEP_MONTHS:-6}
       TZ: ${TZ:-Asia/Jakarta}
     volumes:
-      - backups:/backups
+      - ${BACKUP_DATA_DIR:-/data/db/postgresdb/backone-control/backup}:/backups
     networks:
       - internal
     deploy:
       replicas: 1
+      placement:
+        constraints:
+          - node.hostname==${POSTGRES_NODE:-server5.saltis.id}
 
   mailpit:
     image: axllent/mailpit:v1.21
@@ -151,10 +159,6 @@ services:
       retries: 5
     deploy:
       replicas: 1
-
-volumes:
-  pgdata:
-  backups:
 
 networks:
   internal:
