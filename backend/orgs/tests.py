@@ -357,3 +357,10 @@ class AuthFlowTests(Base):
         status, body = client_json(self.client, "get", "/api/networks/")
         self.assertEqual(status, 403)
         self.assertEqual(body["error"], "org_required")
+
+class SuperuserManager(TestCase):
+    def test_create_superuser_email_without_username(self):
+        su = User.objects.create_superuser(email="root@x.test", password="pw-strong-123")
+        self.assertTrue(su.is_superuser and su.is_staff)
+        self.assertEqual(su.username, "root@x.test")
+        self.assertTrue(su.check_password("pw-strong-123"))

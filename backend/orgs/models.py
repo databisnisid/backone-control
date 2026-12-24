@@ -2,9 +2,17 @@ import secrets
 from datetime import timedelta
 
 from django.conf import settings
-from django.contrib.auth.models import AbstractUser, UserManager
+from django.contrib.auth.models import AbstractUser, UserManager as DjangoUserManager
 from django.db import models
 from django.utils import timezone
+
+
+class UserManager(DjangoUserManager):
+    """createsuperuser passes USERNAME_FIELD (email); username mirrors email."""
+
+    def create_superuser(self, email=None, password=None, **extra_fields):
+        username = extra_fields.pop("username", None) or email
+        return super().create_superuser(username, email, password, **extra_fields)
 
 
 class Org(models.Model):
