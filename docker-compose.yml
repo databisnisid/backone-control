@@ -5,6 +5,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-backone}
       POSTGRES_USER: ${POSTGRES_USER:-backone}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-backone}
+      TZ: ${TZ:-Asia/Jakarta}
     volumes:
       - pgdata:/var/lib/postgresql/data
     networks:
@@ -35,6 +36,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-backone}
       POSTGRES_HOST: postgres
       POSTGRES_PORT: "5432"
+      TZ: ${TZ:-Asia/Jakarta}
       APP_VERSION: ${APP_VERSION:-dev}
       GIT_COMMIT: ${GIT_COMMIT:-unknown}
       EMAIL_BACKEND: ${EMAIL_BACKEND:-}
@@ -79,6 +81,7 @@ services:
       POSTGRES_PORT: "5432"
       CONTROLLER_TIMEOUT: ${CONTROLLER_TIMEOUT:-5}
       POLL_INTERVAL_SECONDS: ${POLL_INTERVAL_SECONDS:-60}
+      TZ: ${TZ:-Asia/Jakarta}
     networks:
       - internal
     deploy:
@@ -96,7 +99,7 @@ services:
       BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-7}
       BACKUP_KEEP_WEEKS: ${BACKUP_KEEP_WEEKS:-4}
       BACKUP_KEEP_MONTHS: ${BACKUP_KEEP_MONTHS:-6}
-      TZ: ${BACKUP_TZ:-UTC}
+      TZ: ${TZ:-Asia/Jakarta}
     volumes:
       - backups:/backups
     networks:
@@ -107,6 +110,8 @@ services:
   mailpit:
     image: axllent/mailpit:v1.21
     profiles: ["mailpit"]
+    environment:
+      TZ: ${TZ:-Asia/Jakarta}
     expose:
       - "8025"
     ports:
@@ -116,6 +121,8 @@ services:
 
   frontend:
     image: ${FRONTEND_IMAGE:-backone-control-frontend:${APP_VERSION:-dev}}
+    environment:
+      TZ: ${TZ:-Asia/Jakarta}
     build:
       context: .
       dockerfile: Dockerfile.frontend
