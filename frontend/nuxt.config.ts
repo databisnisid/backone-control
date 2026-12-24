@@ -6,6 +6,8 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       apiBase: process.env.NUXT_PUBLIC_API_BASE || '',
+      appVersion: process.env.APP_VERSION || 'dev',
+      gitCommit: process.env.GIT_COMMIT || 'unknown',
     },
   },
 })

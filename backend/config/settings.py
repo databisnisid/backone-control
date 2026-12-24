@@ -85,6 +85,10 @@ CSRF_COOKIE_SAMESITE = "None"
 CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE
 CSRF_COOKIE_HTTPONLY = False
 
+# Build-time version surfaced at /api/version/ and in the SPA footer
+APP_VERSION = os.environ.get("APP_VERSION", "dev")
+GIT_COMMIT = os.environ.get("GIT_COMMIT", "unknown")
+
 # Controller REST client
 CONTROLLER_TIMEOUT = float(os.environ.get("CONTROLLER_TIMEOUT", "5"))
 # Hours after which a member not seen online is considered offline in summary

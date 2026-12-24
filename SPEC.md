@@ -20,6 +20,7 @@ Self-serve retail portal for BackOne networks: sign up (email or social) → pic
 - Presence: controller has **no member online/lastSeen field** (R1, R5). Online = member has ≥1 controller peer path (`GET /peer/<addr>` → `paths[]`); `last_seen` is retail DB state, written by the poller when the member is observed online (server clock). No MQTT ingest, no charts. Poller runs on a schedule; a failed controller read leaves prior state untouched.
 - Controllers: retail DB models controllers (name, URI, token). Superuser-only screen adds/maintains them. New network goes to the first configured controller. Token never leaves server. Contract = ZeroTier local controller REST (`/controller/network`, `/controller/network/<nwid>/member`, `/peer/<addr>`, `X-ZT1-Auth`) — verified R1–R6. `/controller/network/<nwid>/active` is not in the current spec/source — never used (R6).
 - Social sign-in library: `mozilla-django-oidc` 5.0.2 pinned, one backend per configured provider (R7); a thin subclass adds `aud` = client id + `iss` = configured issuer verification (R8) — the stock library disables `verify_aud` and checks no issuer.
+- Version: build-time `APP_VERSION` (git describe via `./make-version.sh` / Docker build arg, default `dev`) + `GIT_COMMIT`; public `GET /api/version/` (Cache-Control no-store, 405 on non-GET) and muted SPA nav/footer tag; git tags are the single source, `package.json` not used for display.
 - Out of scope v1: real payment processing, general operator console (only two superuser carve-outs: plans, controllers), public networks, telemetry/MQTT, config-file download, headscale, `/active` endpoint.
 - Invite/verification email uses Django `send_mail` with env-driven SMTP (`EMAIL_HOST`, etc.; console backend when unset in DEBUG).
 - OIDC: single provider configured from env (`OIDC_RP_CLIENT_ID`, `OIDC_RP_CLIENT_SECRET`, `OIDC_OP_*`); provider list endpoint returns one entry or empty. Multi-provider selection out of scope v1.
@@ -88,6 +89,7 @@ Surfaces:
 - V15. Controller token is write-only: never returned in any response (only `has_token`); editing with a blank/missing token keeps the stored value.
 - V16. Network create with zero configured controllers fails 409 `no_controller`, creating nothing. Controller deletion while networks reference it fails 409.
 - V17. Superuser `/api/me/` is valid with no org (`is_superuser`, `org: null`); org-scoped endpoints return 403 for orgless users; `createsuperuser` bootstrap works without an org.
+- V19. `/api/version/` is public, read-only (GET only), no-store, returns `{version, commit}` from build-env values; untagged/unknown builds return `dev`/`unknown` without error; SPA displays the same build values as muted text, never blocking or requiring auth.
 - V18. A social login auto-links to an existing account only when both `User.email_verified` and the provider's verified-email claim are true; otherwise 403 and no session. Password signup sets `email_verified=False` until the verification token is accepted.
 
 ## §T Tasks
@@ -111,6 +113,7 @@ Surfaces:
 | T15 | x | SPA pages: settings (plan change), Admin plans + controllers (superuser-gated) | V4 |
 | T16 | x | Docker: backend container + frontend static nginx container; CORS/CSRF env config | |
 | T17 | x | Tests: multi-tenant isolation, role gates, limit gates, invite accept re-check, last-owner guard, write-only controller token, zero-controller 409, orgless superuser /me, private-only network | V1,V2,V3,V6,V7,V8,V13,V14,V15,V16,V17,V18 |
+| T19 | x | Build version surfacing: `/api/version/` public no-store endpoint + muted SPA nav/footer `<VersionTag>`; `APP_VERSION`/`GIT_COMMIT` Docker build args from `./make-version.sh` (git describe) with dev fallback | V19 |
 | T18 | x | Deploy on Docker Swarm behind existing Traefik (`traefik-net`): frontend router Host|`control.backone.cloud` + label `id.proit.routing=mvnet`, same-host nginx proxy for Django paths, Postgres service, backend entrypoint waits DB + migrates, images env-overridable | §C |
 
 ## §B Bugs

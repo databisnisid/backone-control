@@ -21,3 +21,5 @@ code.cmd { display: block; background: #f0f2f5; padding: 8px; border-radius: 6px
 .badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #e8edf5; }
 .badge.on { background: #d4f0e0; color: #16794a; }
 .badge.off { background: #f7d6d3; color: #b42318; }
+.version { color: #6b7280; font-size: 12px; }
+.foot { text-align: center; padding: 12px 24px; }

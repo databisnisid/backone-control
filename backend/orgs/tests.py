@@ -343,6 +343,14 @@ class AuthFlowTests(Base):
         self.assertEqual(body["role"], "owner")
         self.assertIn("limits", body["capabilities"])
 
+    def test_version_public_no_store(self):
+        status, body = client_json(self.client, "get", "/api/version/")
+        self.assertEqual(status, 200)
+        self.assertEqual(set(body), {"version", "commit"})
+        self.assertIn("no-store", self.client.get("/api/version/")["Cache-Control"])
+        status, _ = client_json(self.client, "post", "/api/version/", {})
+        self.assertEqual(status, 405)
+
     def test_orgless_user_denied_org_endpoints(self):
         su = User.objects.create_superuser(username="root@x.test", email="root@x.test", password="pw-strong-123")
         self.client.force_login(su)

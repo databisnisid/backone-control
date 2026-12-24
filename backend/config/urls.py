@@ -1,10 +1,12 @@
 from django.urls import include, path
 
 from orgs import views as org_views
+from config import version_views
 
 urlpatterns = [
     path("login/", org_views.login_view),
     path("logout/", org_views.logout_view),
+    path("api/version/", version_views.version),
     path("api/me/", org_views.me),
     path("api/auth/signup/", org_views.signup),
     path("api/auth/verify-email/", org_views.verify_email),

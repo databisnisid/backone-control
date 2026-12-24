@@ -39,6 +39,7 @@ onMounted(async () => {
       <strong>BackOne Retail</strong>
       <NuxtLink v-for="n in nav" :key="n.to" :to="n.to">{{ n.label }}</NuxtLink>
       <span style="margin-left:auto;font-size:14px">{{ me.user.email }}</span>
+      <VersionTag />
       <button class="ghost" @click="logout">Log out</button>
     </nav>
     <div v-if="me && me.org" class="wrap" style="padding-top:0">
@@ -48,4 +49,5 @@ onMounted(async () => {
     </div>
   </div>
   <NuxtPage />
+  <footer class="foot"><VersionTag /></footer>
 </template>

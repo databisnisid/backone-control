@@ -16,10 +16,13 @@ services:
       retries: 20
 
   backend:
-    image: ${BACKEND_IMAGE:-backone-control-backend:latest}
+    image: ${BACKEND_IMAGE:-backone-control-backend:${APP_VERSION:-dev}}
     build:
       context: .
       dockerfile: Dockerfile.backend
+      args:
+        APP_VERSION: ${APP_VERSION:-dev}
+        GIT_COMMIT: ${GIT_COMMIT:-unknown}
     environment:
       DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-control.backone.cloud,backend,localhost}
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-change-me}
@@ -51,12 +54,14 @@ services:
       replicas: 1
 
   frontend:
-    image: ${FRONTEND_IMAGE:-backone-control-frontend:latest}
+    image: ${FRONTEND_IMAGE:-backone-control-frontend:${APP_VERSION:-dev}}
     build:
       context: .
       dockerfile: Dockerfile.frontend
       args:
         NUXT_PUBLIC_API_BASE: ${NUXT_PUBLIC_API_BASE:-}
+        APP_VERSION: ${APP_VERSION:-dev}
+        GIT_COMMIT: ${GIT_COMMIT:-unknown}
     expose:
       - "80"
     networks:
