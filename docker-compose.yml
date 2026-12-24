@@ -42,8 +42,6 @@ services:
       POSTGRES_HOST: postgres
       POSTGRES_PORT: "5432"
       TZ: ${TZ:-Asia/Jakarta}
-      APP_VERSION: ${APP_VERSION:-dev}
-      GIT_COMMIT: ${GIT_COMMIT:-unknown}
       EMAIL_BACKEND: ${EMAIL_BACKEND:-}
       EMAIL_HOST: ${EMAIL_HOST:-}
       EMAIL_PORT: ${EMAIL_PORT:-587}
