@@ -62,6 +62,8 @@ services:
       GUNICORN_WORKERS: ${GUNICORN_WORKERS:-3}
       GUNICORN_THREADS: ${GUNICORN_THREADS:-2}
       GUNICORN_TIMEOUT: ${GUNICORN_TIMEOUT:-60}
+    volumes:
+      - ${NFS_DATA_DIR:-/mnt/nfs/server5.saltis.id/data/backone-control}:${NFS_DATA_DIR:-/mnt/nfs/server5.saltis.id/data/backone-control}
     expose:
       - "8000"
     networks:
@@ -87,6 +89,8 @@ services:
       CONTROLLER_TIMEOUT: ${CONTROLLER_TIMEOUT:-5}
       POLL_INTERVAL_SECONDS: ${POLL_INTERVAL_SECONDS:-60}
       TZ: ${TZ:-Asia/Jakarta}
+    volumes:
+      - ${NFS_DATA_DIR:-/mnt/nfs/server5.saltis.id/data/backone-control}:${NFS_DATA_DIR:-/mnt/nfs/server5.saltis.id/data/backone-control}
     networks:
       - internal
     deploy:
@@ -120,6 +124,8 @@ services:
     profiles: ["mailpit"]
     environment:
       TZ: ${TZ:-Asia/Jakarta}
+    volumes:
+      - ${NFS_DATA_DIR:-/mnt/nfs/server5.saltis.id/data/backone-control}:${NFS_DATA_DIR:-/mnt/nfs/server5.saltis.id/data/backone-control}
     expose:
       - "8025"
     ports:
@@ -138,6 +144,8 @@ services:
         NUXT_PUBLIC_API_BASE: ${NUXT_PUBLIC_API_BASE:-}
         APP_VERSION: ${APP_VERSION:-dev}
         GIT_COMMIT: ${GIT_COMMIT:-unknown}
+    volumes:
+      - ${NFS_DATA_DIR:-/mnt/nfs/server5.saltis.id/data/backone-control}:${NFS_DATA_DIR:-/mnt/nfs/server5.saltis.id/data/backone-control}
     expose:
       - "80"
     networks:
