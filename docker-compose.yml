@@ -154,7 +154,6 @@ services:
     labels:
       - "id.proit.routing=mvnet"
       - "traefik.enable=true"
-      - "traefik.docker.network=traefik-net"
       - "traefik.swarm.network=traefik-net"
       - "traefik.http.routers.backone-control.rule=Host(`control.backone.cloud`)"
       - "traefik.http.routers.backone-control.entrypoints=websecure"
