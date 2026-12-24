@@ -16,7 +16,7 @@ services:
       retries: 20
 
   backend:
-    image: ${BACKEND_IMAGE:-backone-retail-backend:latest}
+    image: ${BACKEND_IMAGE:-backone-control-backend:latest}
     build:
       context: .
       dockerfile: Dockerfile.backend
@@ -51,7 +51,7 @@ services:
       replicas: 1
 
   frontend:
-    image: ${FRONTEND_IMAGE:-backone-retail-frontend:latest}
+    image: ${FRONTEND_IMAGE:-backone-control-frontend:latest}
     build:
       context: .
       dockerfile: Dockerfile.frontend
@@ -66,11 +66,11 @@ services:
       - "id.proit.routing=mvnet"
       - "traefik.enable=true"
       - "traefik.docker.network=traefik-net"
-      - "traefik.http.routers.backone-retail.rule=Host(`control.backone.cloud`)"
-      - "traefik.http.routers.backone-retail.entrypoints=websecure"
-      - "traefik.http.routers.backone-retail.tls=${TRAEFIK_TLS:-true}"
-      - "traefik.http.routers.backone-retail.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}"
-      - "traefik.http.services.backone-retail.loadbalancer.server.port=80"
+      - "traefik.http.routers.backone-control.rule=Host(`control.backone.cloud`)"
+      - "traefik.http.routers.backone-control.entrypoints=websecure"
+      - "traefik.http.routers.backone-control.tls=${TRAEFIK_TLS:-true}"
+      - "traefik.http.routers.backone-control.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}"
+      - "traefik.http.services.backone-control.loadbalancer.server.port=80"
     deploy:
       replicas: 1
 

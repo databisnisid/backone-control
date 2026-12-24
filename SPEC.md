@@ -1,4 +1,4 @@
-# SPEC — backone-retail
+# SPEC — backone-control
 
 ## §G Goal
 
@@ -6,7 +6,7 @@ Self-serve retail portal for BackOne networks: sign up (email or social) → pic
 
 ## §C Constraints
 
-- Fresh repo `backone-retail/` = monorepo `backend/` + `frontend/`, own DB, root `SPEC.md`. No shared code or DB with `backone-manage`.
+- Fresh repo `backone-control/` = monorepo `backend/` + `frontend/`, own DB, root `SPEC.md`. No shared code or DB with `backone-manage`.
 - Backend: Django, same proven stack as backone-manage — session auth, FBV `JsonResponse` API, `full_clean()` before `save()`, model `save()` overrides call the controller. No DRF.
 - Frontend: Nuxt 4 SPA (`ssr: false`), separate container behind nginx, cross-origin to API.
 - Auth: backone-manage cross-domain pattern — session cookie `SameSite=None; Secure`, CSRF token read from login form HTML, `X-CSRFToken` on mutations, `credentials: include`, SPA route guard. No JWT.
