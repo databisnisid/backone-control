@@ -5,10 +5,31 @@ const { api } = useApi()
 const { me } = useSession()
 const plans = ref<Plan[]>([])
 const orgs = ref<Org[]>([])
+const editingId = ref<number | null>(null)
 const name = ref('')
 const price = ref('Free')
 const limits = reactive({ users: 1, networks: 1, devices: 1, admins: 1 })
 const error = ref('')
+
+function resetForm() {
+  editingId.value = null
+  name.value = ''
+  price.value = 'Free'
+  Object.assign(limits, { users: 1, networks: 1, devices: 1, admins: 1 })
+}
+
+function edit(p: Plan) {
+  editingId.value = p.id
+  name.value = p.name
+  price.value = p.display_price
+  Object.assign(limits, {
+    users: p.limits.users,
+    networks: p.limits.networks,
+    devices: p.limits.devices,
+    admins: p.limits.admins,
+  })
+  error.value = ''
+}
 
 async function load() {
   if (!me.value?.is_superuser) return
@@ -16,17 +37,18 @@ async function load() {
   orgs.value = (await api<{ organizations: Org[] }>('/api/admin/organizations/')).organizations
 }
 
-async function create() {
+async function save() {
   error.value = ''
   try {
-    await api('/api/admin/plans/', {
-      method: 'POST',
+    const path = editingId.value ? `/api/admin/plans/${editingId.value}/` : '/api/admin/plans/'
+    await api(path, {
+      method: editingId.value ? 'PUT' : 'POST',
       body: { name: name.value, display_price: price.value, limits: { ...limits } },
     })
-    name.value = ''
+    resetForm()
     await load()
   } catch (e: unknown) {
-    error.value = (e as { code?: string }).code || 'create_failed'
+    error.value = (e as { code?: string }).code || (editingId.value ? 'update_failed' : 'create_failed')
   }
 }
 
@@ -58,8 +80,8 @@ onMounted(load)
     <h1>Admin: Plans</h1>
     <p v-if="!me?.is_superuser" class="err">Superuser only.</p>
     <template v-else>
-      <form class="card" @submit.prevent="create">
-        <h2>New plan</h2>
+      <form class="card" @submit.prevent="save">
+        <h2>{{ editingId ? 'Edit plan' : 'New plan' }}</h2>
         <div class="row">
           <div><label>Name</label><input v-model="name" required></div>
           <div><label>Display price</label><input v-model="price"></div>
@@ -67,7 +89,8 @@ onMounted(load)
           <div><label>Networks</label><input v-model.number="limits.networks" type="number" min="1"></div>
           <div><label>Devices</label><input v-model.number="limits.devices" type="number" min="1"></div>
           <div><label>Admins</label><input v-model.number="limits.admins" type="number" min="1"></div>
-          <div><button type="submit">Create plan</button></div>
+          <div><button type="submit">{{ editingId ? 'Save changes' : 'Create plan' }}</button></div>
+          <div v-if="editingId"><button class="ghost" type="button" @click="resetForm">Cancel</button></div>
         </div>
         <p v-if="error" class="err">{{ error }}</p>
       </form>
@@ -79,7 +102,10 @@ onMounted(load)
             <tr v-for="p in plans" :key="p.id">
               <td>{{ p.name }}</td><td>{{ p.display_price }}</td>
               <td>{{ p.limits.users }}</td><td>{{ p.limits.networks }}</td><td>{{ p.limits.devices }}</td><td>{{ p.limits.admins }}</td>
-              <td><button class="danger" type="button" @click="remove(p)">Delete</button></td>
+              <td>
+                <button class="ghost" type="button" @click="edit(p)">Edit</button>
+                <button class="danger" type="button" @click="remove(p)">Delete</button>
+              </td>
             </tr>
           </tbody>
         </table>
