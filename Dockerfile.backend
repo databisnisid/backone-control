@@ -8,12 +8,16 @@ ARG GIT_COMMIT=unknown
 ENV APP_VERSION=$APP_VERSION
 ENV GIT_COMMIT=$GIT_COMMIT
 
+RUN apt-get update && apt-get install -y --no-install-recommends postgresql-client && rm -rf /var/lib/apt/lists/*
+
 COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt gunicorn==23.0.0
 
 COPY backend/ .
 COPY docker-entrypoint.backend.sh /usr/local/bin/backend-entrypoint
-RUN chmod +x /usr/local/bin/backend-entrypoint && python manage.py collectstatic --noinput
+COPY docker-entrypoint.poller.sh /usr/local/bin/poller-entrypoint
+COPY docker-entrypoint.backup.sh /usr/local/bin/backup-entrypoint
+RUN chmod +x /usr/local/bin/backend-entrypoint /usr/local/bin/poller-entrypoint /usr/local/bin/backup-entrypoint && python manage.py collectstatic --noinput
 
 EXPOSE 8000
 ENTRYPOINT ["/usr/local/bin/backend-entrypoint"]

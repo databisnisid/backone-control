@@ -22,7 +22,7 @@ Self-serve retail portal for BackOne networks: sign up (email or social) → pic
 - Social sign-in library: `mozilla-django-oidc` 5.0.2 pinned, one backend per configured provider (R7); a thin subclass adds `aud` = client id + `iss` = configured issuer verification (R8) — the stock library disables `verify_aud` and checks no issuer.
 - Version: build-time `APP_VERSION` (git describe via `./make-version.sh` / Docker build arg, default `dev`) + `GIT_COMMIT`; public `GET /api/version/` (Cache-Control no-store, 405 on non-GET) and muted SPA nav/footer tag; git tags are the single source, `package.json` not used for display.
 - Out of scope v1: real payment processing, general operator console (only two superuser carve-outs: plans, controllers), public networks, telemetry/MQTT, config-file download, headscale, `/active` endpoint.
-- Invite/verification email uses Django `send_mail` with env-driven SMTP (`EMAIL_HOST`, etc.; console backend when unset in DEBUG).
+- Invite/verification email uses Django `send_mail` with env-driven SMTP (`EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `EMAIL_USE_SSL`, `EMAIL_BACKEND`, `DEFAULT_FROM_EMAIL`; console backend when unset in DEBUG). Stack includes optional `mailpit` profile for QA; production uses external relay env.
 - OIDC: single provider configured from env (`OIDC_RP_CLIENT_ID`, `OIDC_RP_CLIENT_SECRET`, `OIDC_OP_*`); provider list endpoint returns one entry or empty. Multi-provider selection out of scope v1.
 
 ## §I Interact
@@ -114,6 +114,7 @@ Surfaces:
 | T16 | x | Docker: backend container + frontend static nginx container; CORS/CSRF env config | |
 | T17 | x | Tests: multi-tenant isolation, role gates, limit gates, invite accept re-check, last-owner guard, write-only controller token, zero-controller 409, orgless superuser /me, private-only network | V1,V2,V3,V6,V7,V8,V13,V14,V15,V16,V17,V18 |
 | T19 | x | Build version surfacing: `/api/version/` public no-store endpoint + muted SPA nav/footer `<VersionTag>`; `APP_VERSION`/`GIT_COMMIT` Docker build args from `./make-version.sh` (git describe) with dev fallback | V19 |
+| T20 | x | Full stack: backend healthcheck + poller service (loop `poll_presence`) + backup service (`pg_dump -Fc` to `backups` volume, retention) + optional `mailpit` profile + all SMTP env passthrough | V11, §C |
 | T18 | x | Deploy on Docker Swarm behind existing Traefik (`traefik-net`): frontend router Host|`control.backone.cloud` + label `id.proit.routing=mvnet`, same-host nginx proxy for Django paths, Postgres service, backend entrypoint waits DB + migrates, images env-overridable | §C |
 
 ## §B Bugs
